@@ -1,0 +1,51 @@
+name: ci-cd
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Build and test
+        run: ./mvnw -B verify
+      - name: SAST
+        run: |
+          mkdir -p reports && chmod 777 reports
+          docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --config auto --output=/src/reports/semgrep.txt /src
+      - name: Build image
+        run: docker build -t tasks-api:ci .
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: kind
+      - name: Deploy
+        run: |
+          kind load docker-image tasks-api:ci
+          kubectl apply -f k8s/
+          kubectl rollout status deployment/tasks-api --timeout=180s
+      - name: DAST
+        run: |
+          kubectl port-forward svc/tasks-api 8080:80 &
+          sleep 5
+          curl --fail http://localhost:8080/tasks
+          cp openapi.yaml reports/
+          docker run --rm --network host -v "$PWD/reports:/zap/wrk" ghcr.io/zaproxy/zaproxy:stable zap-api-scan.py -t openapi.yaml -f openapi -r zap.html -I
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-reports
+          path: reports
+      - name: Publish image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+          docker tag tasks-api:ci ${{ secrets.DOCKERHUB_USERNAME }}/tasks-api:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/tasks-api:latest
