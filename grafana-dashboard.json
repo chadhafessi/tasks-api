@@ -1,0 +1,34 @@
+{
+  "title": "tasks-api",
+  "schemaVersion": 39,
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Requêtes par seconde",
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(http_server_requests_seconds_count{uri=\"/tasks\"}[1m])",
+          "legendFormat": "{{method}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Temps de réponse moyen",
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(http_server_requests_seconds_sum{uri=\"/tasks\",method=\"GET\"}[1m]) / rate(http_server_requests_seconds_count{uri=\"/tasks\",method=\"GET\"}[1m])",
+          "legendFormat": "{{method}}"
+        }
+      ]
+    }
+  ]
+}
