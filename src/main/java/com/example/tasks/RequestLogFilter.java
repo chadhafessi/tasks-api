@@ -20,7 +20,13 @@ public class RequestLogFilter extends OncePerRequestFilter {
         long start = System.currentTimeMillis();
         res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
-        chain.doFilter(req, res);
+        try {
+            chain.doFilter(req, res);
+        } catch (IOException | ServletException | RuntimeException e) {
+            log.error("{} {} failed durationMs={}", req.getMethod(), req.getRequestURI(),
+                    System.currentTimeMillis() - start, e);
+            throw e;
+        }
         log.info("{} {} status={} durationMs={}", req.getMethod(), req.getRequestURI(),
                 res.getStatus(), System.currentTimeMillis() - start);
     }
