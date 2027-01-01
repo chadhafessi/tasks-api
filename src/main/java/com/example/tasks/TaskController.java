@@ -37,5 +37,7 @@ public class TaskController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) { tasks.remove(id); }
+    public void delete(@PathVariable Long id) {
+        if (tasks.remove(id) == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
 }

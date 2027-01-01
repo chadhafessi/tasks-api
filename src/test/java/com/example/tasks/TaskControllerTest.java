@@ -1,5 +1,6 @@
 package com.example.tasks;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -24,5 +25,10 @@ class TaskControllerTest {
     void rejectsEmptyTitle() throws Exception {
         mvc.perform(post("/tasks").contentType("application/json")
            .content("{\"title\":\"\"}")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void returns404WhenDeletingUnknownTask() throws Exception {
+        mvc.perform(delete("/tasks/999999")).andExpect(status().isNotFound());
     }
 }

@@ -33,7 +33,11 @@ paths:
       responses:
         "200":
           description: OK
+        "404":
+          description: Not found
     delete:
       responses:
         "204":
           description: Deleted
+        "404":
+          description: Not found
