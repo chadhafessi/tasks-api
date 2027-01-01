@@ -19,6 +19,14 @@ Les commandes ci-dessous sont écrites pour bash (Git Bash sous Windows).
 
 Sans Jaeger démarré, l’envoi des traces échoue, mais l’API fonctionne.
 
+## Image Docker publiée
+
+Image sur Docker Hub : [chadha111/tasks-api](https://hub.docker.com/r/chadha111/tasks-api)
+
+```bash
+docker run --rm -p 8080:8080 chadha111/tasks-api:latest
+```
+
 ## Docker Compose
 
 ```bash
@@ -69,3 +77,8 @@ Traces, dans un second terminal : `kubectl port-forward svc/jaeger 16686:16686`.
 Le workflow `.github/workflows/ci.yml` compile, teste, lance Semgrep (SAST), construit l’image, la déploie dans un cluster kind, puis lance OWASP ZAP (DAST). Les rapports sont dans l’artefact `security-reports`. Sur `main`, l’image est publiée sur Docker Hub.
 
 Secrets nécessaires : `DOCKERHUB_USERNAME` et `DOCKERHUB_TOKEN`.
+
+## Preuves
+
+- [Captures d’observabilité et de Kubernetes](docs/captures)
+- [Rapports de sécurité avant et après correction](docs/security)
