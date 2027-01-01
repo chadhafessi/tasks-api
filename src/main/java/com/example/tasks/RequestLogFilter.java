@@ -18,6 +18,8 @@ public class RequestLogFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res,
             FilterChain chain) throws ServletException, IOException {
         long start = System.currentTimeMillis();
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
         chain.doFilter(req, res);
         log.info("{} {} status={} durationMs={}", req.getMethod(), req.getRequestURI(),
                 res.getStatus(), System.currentTimeMillis() - start);

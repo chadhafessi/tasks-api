@@ -12,10 +12,16 @@ spec:
       labels:
         app: tasks-api
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
       containers:
         - name: app
           image: tasks-api:ci
           imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
           ports:
             - containerPort: 8080
           env:
@@ -56,9 +62,15 @@ spec:
       labels:
         app: jaeger
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
       containers:
         - name: jaeger
           image: jaegertracing/jaeger:latest
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
 ---
 apiVersion: v1
 kind: Service
